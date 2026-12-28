@@ -115,7 +115,7 @@ export function writeReport(outRoot, { input, results, references, overrides, bu
   fs.writeFileSync(path.join(outRoot, 'bs2tw-report.md'), L.join('\n'));
   fs.writeFileSync(
     path.join(outRoot, 'bs2tw-report.json'),
-    JSON.stringify({ summary, overrides, references, files: results.map((r) => ({ file: r.file, stats: r.stats, issues: r.issues })) }, null, 2),
+    JSON.stringify({ createdAt: new Date().toISOString(), input, outRoot, summary, overrides, references, files: results.map((r) => ({ file: r.file, stats: r.stats, issues: r.issues })) }, null, 2),
   );
   return summary;
 }

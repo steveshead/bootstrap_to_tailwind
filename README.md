@@ -18,20 +18,29 @@ node bin/bs2tw.js compare path/to/site path/to/site-tw   # visual before/after d
 `npm run ui` (or `bs2tw ui --port 4321`) starts a local server on 127.0.0.1 and opens your browser.
 Nothing is uploaded anywhere.
 
-- **Convert a site:** choose a folder (type a path or use Browse…), choose options, and convert.
-  Then you can:
-  - **Report:** see what needs manual work. Locations link to the file diff.
-  - **Files:** read a line-by-line diff of each file, with changed classes highlighted.
-  - **Side-by-side preview:** use the original and converted pages live, at phone, tablet or
+- **Convert a site:** choose a folder (type a path, use Browse…, or pick a recent one) and
+  convert. The defaults suit most sites; the less common settings are under **Advanced options**,
+  each explained in a line. Progress is shown file by file. If the output folder already holds
+  files, you're asked first: replace an earlier conversion, or write to a new folder. bs2tw
+  never replaces a folder it didn't create. Afterwards:
+  - **Open folder** / **Open in browser** take you straight to the converted site.
+  - **Report:** what needs manual work. The summary cards jump to the matching section, and
+    locations open the file diff at that line.
+  - **Files:** a line-by-line diff of each file, with changed classes highlighted.
+  - **Side-by-side preview:** the original and converted pages, live, at phone, tablet or
     full width.
-  - **Visual diff:** compare pixel screenshots taken in Chrome. For PHP sites, run both
-    versions on local servers and compare their URLs.
+  - **Visual diff:** screenshots of the main pages (the home page and pages it links to) in
+    Chrome, with every changed pixel highlighted. Loading screens are waited for automatically.
+    For PHP sites, run both versions on local servers and compare their addresses.
 - **Try a snippet:** paste Bootstrap markup and get the Tailwind version as you type, with
   interactive previews of both.
+- **First time?** The start screen explains the three steps and has a **Try it on the demo
+  site** button.
 
 The server only accepts requests addressed to localhost, and every API call needs a token
-generated for that session. Previews run in sandboxed iframes, so a previewed page's scripts
-can't reach the API.
+generated for that session. Pages of the site being converted, whether in a preview frame or
+opened in their own tab, are served with a sandbox policy, so their scripts can't read the UI
+or reach the API.
 
 The demo (`npm run demo`) converts `examples/demo-site`. Its pages match the Bootstrap
 original to within ~0.25% of pixels at 375 / 768 / 1280px.
@@ -72,9 +81,12 @@ original to within ~0.25% of pixels at 375 / 768 / 1280px.
 | `--keep-classes` | Keep Bootstrap component class names next to the Tailwind ones, for your own CSS/JS that targets `.card`, `.btn`, … |
 | `--asset-url /assets/bs2tw` | Link the CSS/JS by absolute URL instead of relative paths. Useful when PHP partials are included from different folders. |
 | `--no-reboot` | Leave out the reboot compatibility layer. |
+| `--exclude a,b` | Extra folders to copy unchanged. Folders with their own `package.json`/`bower.json` are skipped automatically. |
+| `--replace` | If `--out` holds an earlier conversion, delete it first so no old files remain. Refused for folders bs2tw didn't create. |
 
 `compare` takes two folders of `.html` files or two URLs (for PHP, run both versions on local
-servers and use `--pages index.php,about.php`). It uses your installed Chrome.
+servers and use `--pages index.php,about.php`). It uses your installed Chrome and waits for
+loading screens automatically; `--wait <ms>` adds a fixed delay for other intro animations.
 
 ## Not converted (flagged in the report)
 

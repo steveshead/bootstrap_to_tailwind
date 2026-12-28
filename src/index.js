@@ -45,19 +45,70 @@ function vendorDirs(root, files, extra = []) {
   return list.filter((d, i) => !list.slice(0, i).some((p) => d.startsWith(p + path.sep)));
 }
 
+/** The output folder a conversion of `input` will write to. */
+export function outputFolder(input, out) {
+  const inputAbs = path.resolve(input);
+  const root = fs.existsSync(inputAbs) && fs.statSync(inputAbs).isFile() ? path.dirname(inputAbs) : inputAbs;
+  return path.resolve(out ?? root + '-tw');
+}
+
+/**
+ * What's already in an output folder: nothing, unrelated files, or an earlier bs2tw conversion
+ * (recognised by its bs2tw-report.json).
+ */
+export function inspectOutput(outRoot) {
+  if (!fs.existsSync(outRoot)) return { exists: false, empty: true, conversion: null };
+  if (!fs.statSync(outRoot).isDirectory()) return { exists: true, empty: false, conversion: null, notFolder: true };
+  const entries = fs.readdirSync(outRoot).filter((e) => e !== '.DS_Store');
+  const reportFile = path.join(outRoot, 'bs2tw-report.json');
+  let conversion = null;
+  if (fs.existsSync(reportFile)) {
+    let meta = {};
+    try { meta = JSON.parse(fs.readFileSync(reportFile, 'utf8')); } catch {}
+    conversion = { date: meta.createdAt ?? fs.statSync(reportFile).mtime.toISOString(), input: meta.input ?? null };
+  }
+  return { exists: true, empty: entries.length === 0, conversion };
+}
+
+/** First free sibling name: site-tw → site-tw-2, site-tw-3, … */
+export function nextFreeFolder(outRoot) {
+  for (let i = 2; ; i++) {
+    const p = `${outRoot.replace(/-\d{1,2}$/, '')}-${i}`;
+    if (!fs.existsSync(p) || inspectOutput(p).empty) return p;
+  }
+}
+
+/** Delete an earlier conversion, refusing anything that isn't clearly one. */
+function removeEarlierConversion(outRoot, root) {
+  const info = inspectOutput(outRoot);
+  if (!info.exists) return;
+  if (!info.conversion) throw new Error(`Won't replace ${outRoot}: it wasn't created by bs2tw (no bs2tw-report.json). Choose another output folder.`);
+  const home = path.resolve(process.env.HOME || process.env.USERPROFILE || '/');
+  if (outRoot === path.parse(outRoot).root || outRoot === home || root === outRoot || root.startsWith(outRoot + path.sep))
+    throw new Error(`Won't replace ${outRoot}: it contains your site or is a top-level folder.`);
+  fs.rmSync(outRoot, { recursive: true, force: true });
+}
+
+const yieldNow = () => new Promise((r) => setImmediate(r));
+
 /**
  * Convert a site directory (or a single file).
  * @param {string} input
- * @param {object} o  { out, build, keepClasses, assetUrl, reboot, minify, exclude: string[], log }
+ * @param {object} o  { out, replace, build, keepClasses, assetUrl, reboot, minify, exclude: string[], log,
+ *                      progress({ stage, done, total, file }) }
  */
 export async function convertProject(input, o = {}) {
   const log = o.log ?? (() => {});
+  // Progress events are flushed by yielding to the event loop (the conversion itself is synchronous).
+  const progress = o.progress ? async (e) => { o.progress(e); await yieldNow(); } : async () => {};
   const inputAbs = path.resolve(input);
   const isFile = fs.statSync(inputAbs).isFile();
   const root = isFile ? path.dirname(inputAbs) : inputAbs;
-  const outRoot = path.resolve(o.out ?? (isFile ? root + '-tw' : inputAbs + '-tw'));
+  const outRoot = outputFolder(input, o.out);
   if (outRoot === root) throw new Error('Output directory must differ from the input directory (the converter never edits files in place).');
   if (outRoot.startsWith(root + path.sep)) throw new Error('Output directory must not be inside the site folder.');
+  if (o.replace) removeEarlierConversion(outRoot, root);
+  await progress({ stage: 'scan' });
   const files = isFile ? [path.basename(inputAbs)] : walk(root);
   const assetDir = path.join(outRoot, 'bs2tw');
 
@@ -81,6 +132,7 @@ export async function convertProject(input, o = {}) {
 
   // 2. Bootstrap copied into the site's own stylesheets (themes often bundle it) would fight
   //    Tailwind, so strip Bootstrap's rules from the output copies. The theme's own rules stay.
+  await progress({ stage: 'strip' });
   const stripped = [];
   const fingerprints = bootstrapFingerprints();
   for (const f of cssFiles.filter(isSite)) {
@@ -103,6 +155,8 @@ export async function convertProject(input, o = {}) {
   const results = [];
   const generated = new Set();
   const keptUsed = new Set();
+  const toConvert = files.filter((f) => TEMPLATE_EXT.test(f) && !inVendor(f)).length;
+  let convertedCount = 0;
   for (const f of files) {
     const srcPath = path.join(root, f);
     const dstPath = path.join(outRoot, f);
@@ -115,6 +169,7 @@ export async function convertProject(input, o = {}) {
       fs.copyFileSync(srcPath, dstPath);
       continue;
     }
+    await progress({ stage: 'convert', done: convertedCount++, total: toConvert, file: f });
     const src = fs.readFileSync(srcPath, 'utf8');
     const rel = toUrlPath(path.relative(path.dirname(dstPath), assetDir)) || '.';
     const base = o.assetUrl ? o.assetUrl.replace(/\/$/, '') : rel;
@@ -142,7 +197,11 @@ export async function convertProject(input, o = {}) {
 
   // 7. Build.
   let build = null;
-  if (o.build) build = buildCss(assetDir, o.minify !== false, log);
+  if (o.build) {
+    await progress({ stage: 'build' });
+    build = buildCss(assetDir, o.minify !== false, log);
+  }
+  await progress({ stage: 'report' });
 
   const references = siteRefs.filter((r) => keptUsed.has(r.cls) || o.keepClasses);
   const extras = { vendors, stripped, collisions };

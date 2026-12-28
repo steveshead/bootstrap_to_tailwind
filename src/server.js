@@ -8,7 +8,8 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { convertDocument } from './convert.js';
-import { convertProject, buildCss, TEMPLATE_EXT } from './index.js';
+import { convertProject, buildCss, TEMPLATE_EXT, outputFolder, inspectOutput, nextFreeFolder } from './index.js';
+import { openExternal } from './open.js';
 import { cssFor } from './tw-compile.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -23,11 +24,16 @@ const MIME = {
   '.md': 'text/plain; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.map': 'application/json',
 };
 
-export function startServer({ port = 4321, host = '127.0.0.1' } = {}) {
+export function startServer({ port = 4321, host = '127.0.0.1', opener = openExternal } = {}) {
   const token = crypto.randomBytes(16).toString('hex');
   // Read the page once, so the page always matches this server's code (editing files on disk while
   // the server runs can't produce a new page talking to an old server).
-  const page = fs.readFileSync(path.join(here, 'ui', 'index.html'), 'utf8').replace('__BS2TW_TOKEN__', token).replace('__BS2TW_CWD__', JSON.stringify(process.cwd()).slice(1, -1));
+  const demo = path.join(here, '..', 'examples', 'demo-site');
+  const jsStr = (v) => JSON.stringify(v).slice(1, -1);
+  const page = fs.readFileSync(path.join(here, 'ui', 'index.html'), 'utf8')
+    .replace('__BS2TW_TOKEN__', token)
+    .replace('__BS2TW_CWD__', jsStr(process.cwd()))
+    .replace('__BS2TW_DEMO__', fs.existsSync(demo) ? jsStr(demo) : '');
   // The last project conversion; previews and diffs are served from its folders only.
   let job = null;
   let compareDir = null;
@@ -37,6 +43,22 @@ export function startServer({ port = 4321, host = '127.0.0.1' } = {}) {
     res.end(type === 'application/json' ? JSON.stringify(body) : body);
   };
   const fail = (res, status, message) => send(res, status, { error: message });
+
+  /**
+   * Run `work(progress)` and answer as JSON, or, when the client asked for `stream`, as
+   * newline-delimited JSON: {type:'progress',…} lines, then {type:'done',result} or {type:'error'}.
+   */
+  const respond = async (res, stream, work) => {
+    if (!stream) return send(res, 200, await work(() => {}));
+    res.writeHead(200, { 'Content-Type': 'application/x-ndjson', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+    const line = (o) => res.write(JSON.stringify(o) + '\n');
+    try {
+      line({ type: 'done', result: await work((p) => line({ type: 'progress', ...p })) });
+    } catch (e) {
+      line({ type: 'error', error: e.message });
+    }
+    res.end();
+  };
 
   const readBody = (req) =>
     new Promise((resolve, reject) => {
@@ -57,8 +79,13 @@ export function startServer({ port = 4321, host = '127.0.0.1' } = {}) {
       req.on('error', reject);
     });
 
-  /** Serve a file from inside `root`, refusing anything that resolves outside it. */
-  const serveFrom = (res, root, rel) => {
+  /**
+   * Serve a file from inside `root`, refusing anything that resolves outside it. Site content is
+   * sent with a CSP sandbox, so even when opened in its own tab it runs in an opaque origin and
+   * its scripts can't read the UI page (and its token) or call the API.
+   */
+  const SITE_SANDBOX = 'sandbox allow-scripts allow-forms allow-popups allow-modals allow-downloads';
+  const serveFrom = (res, root, rel, { sandbox = false } = {}) => {
     const file = path.resolve(root, '.' + path.sep + decodeURIComponent(rel));
     if (file !== root && !file.startsWith(root + path.sep)) return fail(res, 403, 'Outside the project');
     let target = file;
@@ -67,7 +94,7 @@ export function startServer({ port = 4321, host = '127.0.0.1' } = {}) {
     const ext = path.extname(target).toLowerCase();
     if (/\.(php|phtml|twig|blade\.php|erb|ejs|njk|liquid|hbs)$/i.test(target))
       return send(res, 200, `<!doctype html><body style="font:14px system-ui;padding:2rem;color:#555">Server-side templates (${ext}) can't be previewed here. Run both versions on a local server and use the Visual diff with URLs.</body>`, MIME['.html']);
-    res.writeHead(200, { 'Content-Type': MIME[ext] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
+    res.writeHead(200, { 'Content-Type': MIME[ext] ?? 'application/octet-stream', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...(sandbox ? { 'Content-Security-Policy': SITE_SANDBOX } : {}) });
     fs.createReadStream(target).pipe(res);
   };
 
@@ -97,20 +124,42 @@ export function startServer({ port = 4321, host = '127.0.0.1' } = {}) {
       const b = await readBody(req);
       if (!b.input) return fail(res, 400, 'Choose a site folder first.');
       const input = path.resolve(b.input);
-      if (!fs.existsSync(input)) return fail(res, 400, `Not found: ${input}`);
-      const out = b.out ? path.resolve(b.out) : undefined;
-      const r = await convertProject(input, {
-        out, build: b.build !== false, keepClasses: !!b.keepClasses, assetUrl: b.assetUrl || undefined, reboot: b.reboot !== false,
-        exclude: String(b.exclude || '').split(',').map((x) => x.trim()).filter(Boolean),
+      if (!fs.existsSync(input)) return fail(res, 400, `Can't find that folder: ${input}`);
+      const out = outputFolder(input, b.out ? path.resolve(b.out) : undefined);
+      // Never write into a folder that already has files without the user saying so.
+      const existing = inspectOutput(out);
+      if (existing.notFolder) return fail(res, 400, `The output path is a file, not a folder: ${out}`);
+      if (!existing.empty && b.overwrite !== 'replace') {
+        return send(res, 409, {
+          error: `The output folder already has files: ${out}`,
+          conflict: { out, conversion: existing.conversion, suggestion: nextFreeFolder(out) },
+        });
+      }
+      await respond(res, b.stream, async (progress) => {
+        const r = await convertProject(input, {
+          out, replace: b.overwrite === 'replace', build: b.build !== false, keepClasses: !!b.keepClasses,
+          assetUrl: b.assetUrl || undefined, reboot: b.reboot !== false,
+          exclude: String(b.exclude || '').split(',').map((x) => x.trim()).filter(Boolean),
+          progress,
+        });
+        const root = fs.statSync(input).isFile() ? path.dirname(input) : input;
+        job = { root, outRoot: r.outRoot };
+        compareDir = null;
+        return {
+          input, outRoot: r.outRoot, summary: r.report, overrides: r.overrides, references: r.references, build: r.build,
+          vendors: r.vendors, stripped: r.stripped, collisions: r.collisions,
+          files: r.results.map((x) => ({ file: x.file, stats: x.stats, issues: x.issues })),
+        };
       });
-      const root = fs.statSync(input).isFile() ? path.dirname(input) : input;
-      job = { root, outRoot: r.outRoot };
-      compareDir = null;
-      send(res, 200, {
-        input, outRoot: r.outRoot, summary: r.report, overrides: r.overrides, references: r.references, build: r.build,
-        vendors: r.vendors, stripped: r.stripped, collisions: r.collisions,
-        files: r.results.map((x) => ({ file: x.file, stats: x.stats, issues: x.issues })),
-      });
+    },
+
+    'POST /api/open': async (req, res) => {
+      if (!job) return fail(res, 400, 'Convert a project first.');
+      const b = await readBody(req);
+      // Only the current conversion's folders can be opened; nothing else is reachable.
+      const target = b.what === 'source' ? job.root : job.outRoot;
+      opener(target);
+      send(res, 200, { ok: true, opened: target });
     },
 
     'POST /api/build': async (req, res) => {
@@ -135,12 +184,15 @@ export function startServer({ port = 4321, host = '127.0.0.1' } = {}) {
       if (!job) return fail(res, 400, 'Convert a project first.');
       const b = await readBody(req);
       const { compare } = await import('./compare.js');
-      compareDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bs2tw-compare-'));
       const usingUrls = b.beforeUrl && b.afterUrl;
-      const r = await compare(usingUrls ? b.beforeUrl : job.root, usingUrls ? b.afterUrl : job.outRoot, {
-        pages: b.pages || undefined, widths: b.widths || '375,768,1280', out: compareDir, wait: +b.wait || 0,
+      await respond(res, b.stream, async (progress) => {
+        compareDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bs2tw-compare-'));
+        const r = await compare(usingUrls ? b.beforeUrl : job.root, usingUrls ? b.afterUrl : job.outRoot, {
+          pages: b.pages || undefined, widths: b.widths || '375,768,1280', out: compareDir, wait: +b.wait || 0,
+          maxPages: usingUrls || b.pages ? undefined : +b.maxPages || undefined, progress,
+        });
+        return { rows: r.rows, pages: r.pages, totalPages: r.totalPages, waitedFor: r.waitedFor };
       });
-      send(res, 200, { rows: r.rows });
     },
   };
 
@@ -155,9 +207,9 @@ export function startServer({ port = 4321, host = '127.0.0.1' } = {}) {
       if (url.pathname === '/static/bs2tw.js') return serveFrom(res, path.join(here, 'runtime'), 'bs2tw.js');
       if (url.pathname === '/vendor/bootstrap.min.css') return serveFrom(res, path.join(bootstrapDist, 'css'), 'bootstrap.min.css');
       if (url.pathname === '/vendor/bootstrap.bundle.min.js') return serveFrom(res, path.join(bootstrapDist, 'js'), 'bootstrap.bundle.min.js');
-      if (url.pathname.startsWith('/preview/src/')) return job ? serveFrom(res, job.root, url.pathname.slice(13)) : fail(res, 404, 'No project');
-      if (url.pathname.startsWith('/preview/out/')) return job ? serveFrom(res, job.outRoot, url.pathname.slice(13)) : fail(res, 404, 'No project');
-      if (url.pathname.startsWith('/compare/')) return compareDir ? serveFrom(res, compareDir, url.pathname.slice(9)) : fail(res, 404, 'No comparison');
+      if (url.pathname.startsWith('/preview/src/')) return job ? serveFrom(res, job.root, url.pathname.slice(13), { sandbox: true }) : fail(res, 404, 'No project');
+      if (url.pathname.startsWith('/preview/out/')) return job ? serveFrom(res, job.outRoot, url.pathname.slice(13), { sandbox: true }) : fail(res, 404, 'No project');
+      if (url.pathname.startsWith('/compare/')) return compareDir ? serveFrom(res, compareDir, url.pathname.slice(9), { sandbox: true }) : fail(res, 404, 'No comparison');
 
       const route = routes[`${req.method} ${url.pathname}`];
       if (!route) return fail(res, 404, 'Not found');

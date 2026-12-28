@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
 import path from 'node:path';
-import { convertProject, buildCss } from '../src/index.js';
+import { convertProject, buildCss, outputFolder, inspectOutput } from '../src/index.js';
 
 const HELP = `bs2tw — convert a Bootstrap 5 site to Tailwind CSS v4
 
 Usage:
   bs2tw ui [--port 4321] [--no-open]
-  bs2tw convert <site-dir|file> [--out <dir>] [--build] [--keep-classes] [--asset-url <url>] [--no-reboot]
+  bs2tw convert <site-dir|file> [--out <dir>] [--build] [--keep-classes] [--asset-url <url>] [--no-reboot] [--replace]
   bs2tw build <output-dir>
   bs2tw compare <before> <after> [--pages a.html,b.php] [--widths 375,768,1280] [--wait ms] [--out .compare]
 
@@ -27,10 +27,13 @@ convert
   --no-reboot      omit the Bootstrap-reboot compatibility layer
   --exclude a,b    extra folders to copy unchanged (subfolders with their own
                    package.json/bower.json are skipped automatically)
+  --replace        if --out already holds an earlier conversion, delete it first
+                   (refused for folders bs2tw didn't create)
 
 compare
   Screenshots both versions (directories of .html files, or URLs such as a local PHP
   server) at each width using your installed Chrome, and writes a visual diff report.
+  Pages showing a loading screen are waited for automatically; --wait adds a fixed delay.
 `;
 
 const { values, positionals } = parseArgs({
@@ -48,6 +51,7 @@ const { values, positionals } = parseArgs({
     port: { type: 'string' },
     wait: { type: 'string' },
     exclude: { type: 'string' },
+    replace: { type: 'boolean', default: false },
     'no-open': { type: 'boolean', default: false },
     help: { type: 'boolean', short: 'h' },
   },
@@ -66,16 +70,16 @@ try {
       throw e;
     });
     console.log(`bs2tw UI running at ${url}  (Ctrl+C to stop)`);
-    if (!values['no-open']) {
-      const { spawn } = await import('node:child_process');
-      const opener = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'explorer' : 'xdg-open';
-      spawn(opener, [url], { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
-    }
+    if (!values['no-open']) (await import('../src/open.js')).openExternal(url);
   } else if (cmd === 'convert') {
     if (!args[0]) throw new Error('convert: missing <site-dir|file>');
     console.log(`Converting ${args[0]}`);
+    const target = outputFolder(args[0], values.out);
+    const existing = inspectOutput(target);
+    if (existing.conversion && !values.replace)
+      console.log(`  note: ${target} already holds a conversion; files are updated in place and old files are kept. Use --replace to start fresh.`);
     const r = await convertProject(args[0], {
-      out: values.out, build: values.build, keepClasses: values['keep-classes'], assetUrl: values['asset-url'],
+      out: values.out, replace: values.replace, build: values.build, keepClasses: values['keep-classes'], assetUrl: values['asset-url'],
       reboot: !values['no-reboot'], minify: !values['no-minify'], exclude: values.exclude?.split(',').map((x) => x.trim()), log,
     });
     const s = r.report;

@@ -74,20 +74,55 @@
   /* Project */
   .form { padding: 18px; display: grid; gap: 14px; }
   .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .field { display: grid; grid-template-columns: 110px 1fr auto; gap: 10px; align-items: center; }
+  .field { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; }
   .field > label { font-weight: 500; color: var(--muted); }
-  .field input { width: 100%; }
-  .opts { display: flex; gap: 22px; flex-wrap: wrap; align-items: center; padding-left: 120px; }
-  @media (max-width: 760px) { .field { grid-template-columns: 1fr; } .opts { padding-left: 0; } }
+  .inrow { display: flex; gap: 10px; min-width: 0; }
+  .inrow input { flex: 1; width: 100%; }
+  .indent { padding-left: 120px; }
+  details.adv.indent { padding-left: 0; margin-left: 120px; }
+  .go { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .recent { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12.5px; margin-top: -6px; }
+  .recent button { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 2px 10px; cursor: pointer; font-size: 12px; color: var(--muted); max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .recent button:hover { color: var(--accent); border-color: var(--accent); }
+  details.adv { border: 1px solid var(--line); border-radius: 8px; background: #fbfbfc; }
+  details.adv > summary { cursor: pointer; padding: 8px 12px; font-weight: 500; color: var(--muted); list-style: none; display: flex; align-items: center; gap: 8px; }
+  details.adv > summary::-webkit-details-marker { display: none; }
+  details.adv > summary::before { content: '▸'; font-size: 11px; transition: transform .15s; }
+  details.adv[open] > summary::before { transform: rotate(90deg); }
+  details.adv > summary:hover { color: var(--text); }
+  .advgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px 22px; padding: 4px 14px 14px; }
+  .opt > label:not(.check) { display: block; font-weight: 500; margin-bottom: 5px; }
+  .opt input[type=text] { width: 100%; }
+  .opt p { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+  .opt label.check + p { padding-left: 22px; }
+  .progress { display: grid; gap: 6px; }
+  .progress .bar { height: 6px; background: var(--line-2); border-radius: 999px; overflow: hidden; }
+  .progress .bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .25s; }
+  .progress span { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .intro { margin-top: 18px; display: grid; gap: 16px; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .step { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .step b { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-2); font-size: 12.5px; }
+  .step h4 { margin: 8px 0 4px; font-size: 14px; } .step p { margin: 0; color: var(--muted); font-size: 13px; }
+  .changes { padding: 16px 18px; } .changes h4 { margin: 0 0 6px; font-size: 14px; }
+  .changes ul { margin: 0 0 14px; padding-left: 18px; color: var(--muted); font-size: 13px; } .changes li { margin: 3px 0; }
+  @media (max-width: 760px) {
+    .field { grid-template-columns: 1fr; gap: 6px; } .indent { padding-left: 0; } details.adv.indent { margin-left: 0; } .recent { margin-top: 0; }
+    .advgrid { grid-template-columns: 1fr; }
+    header { gap: 12px; padding: 0 12px; } .brand > span { display: none; } nav.tabs button { padding: 0 10px; }
+    .view { padding: 12px; } .outpath { gap: 6px; }
+  }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 18px 0; }
-  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; text-align: left; font: inherit; color: inherit; }
+  button.stat { cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start; } button.stat:hover { border-color: var(--accent); }
+  .stat .h { color: var(--muted); font-size: 12px; margin-top: 2px; }
   .stat .k { color: var(--muted); font-size: 12px; } .stat .v { font-size: 22px; font-weight: 650; letter-spacing: -.01em; margin-top: 2px; }
   .stat .v small { font-size: 13px; color: var(--muted); font-weight: 500; }
   .stat.good .v { color: var(--green); } .stat.warn .v { color: var(--amber); }
   .outpath { display: flex; gap: 8px; align-items: center; font-size: 13px; margin-top: 4px; flex-wrap: wrap; }
-  .outpath code { background: var(--line-2); padding: 2px 6px; border-radius: 5px; }
-  .subtabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
-  .subtabs button { border: 0; background: none; padding: 8px 14px; cursor: pointer; color: var(--muted); font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .outpath code { background: var(--line-2); padding: 2px 6px; border-radius: 5px; word-break: break-all; }
+  .subtabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
+  .subtabs button { white-space: nowrap; flex-shrink: 0; border: 0; background: none; padding: 8px 14px; cursor: pointer; color: var(--muted); font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .subtabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
   .subtabs .count { font-size: 11px; background: var(--line-2); border-radius: 999px; padding: 1px 6px; margin-left: 4px; }
   .pane { display: none; } .pane.active { display: block; }
@@ -135,7 +170,13 @@
   .dirs { height: 340px; overflow: auto; }
   .dirs button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: none; padding: 8px 16px; cursor: pointer; border-bottom: 1px solid var(--line-2); }
   .dirs button:hover { background: var(--bg); }
-  .dlg-f { padding: 12px 16px; border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: center; }
+  .dlg-f { padding: 12px 16px; border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .dlg-b { padding: 18px 18px 10px; } .dlg-b h3 { margin: 0 0 8px; font-size: 16px; } .dlg-b p { margin: 0 0 8px; color: var(--muted); }
+  .dlg-b code { font-size: 12px; background: var(--line-2); padding: 1px 5px; border-radius: 4px; word-break: break-all; }
+  .btn.danger { background: var(--red); border-color: var(--red); color: #fff; } .btn.danger:hover { background: #912018; }
+  .kept-lines { margin-top: 6px; } .kept-lines summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+  .kept-lines div { font-family: var(--mono); font-size: 11.5px; padding: 2px 0; color: var(--muted); white-space: pre-wrap; word-break: break-word; }
+  .kept-lines div code { color: var(--text); }
   .dlg-f .sp { flex: 1; }
 
   .spinner { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; }
@@ -160,22 +201,64 @@
       <div class="form">
         <div class="field">
           <label for="pIn">Site folder</label>
-          <input type="text" id="pIn" placeholder="/path/to/your/bootstrap-site" spellcheck="false">
-          <button class="btn" id="pBrowse">Browse…</button>
+          <div class="inrow">
+            <input type="text" id="pIn" placeholder="/path/to/your/bootstrap-site" spellcheck="false" list="recentList" autocomplete="off">
+            <button class="btn" id="pBrowse">Browse…</button>
+          </div>
         </div>
+        <div class="recent indent" id="pRecent" hidden></div>
+        <datalist id="recentList"></datalist>
         <div class="field">
           <label for="pOut">Output folder</label>
-          <input type="text" id="pOut" placeholder="Defaults to <site folder>-tw (your original is never changed)" spellcheck="false">
-          <span></span>
+          <div class="inrow"><input type="text" id="pOut" placeholder="Leave empty to use <site folder>-tw. Your original folder is never changed." spellcheck="false"></div>
         </div>
-        <div class="opts">
-          <label class="check"><input type="checkbox" id="oBuild" checked> Build the CSS</label>
-          <label class="check" title="Keep Bootstrap component class names next to the Tailwind ones, for your own CSS/JS that targets .card, .btn, …"><input type="checkbox" id="oKeep"> Keep Bootstrap class names</label>
-          <label class="check" title="Restores Bootstrap's default styling of unclassed elements (headings, lists, links, tables)"><input type="checkbox" id="oReboot" checked> Reboot compatibility</label>
-          <label class="check">Asset URL <input type="text" id="oAsset" placeholder="relative paths" style="width:170px" spellcheck="false"></label>
-          <label class="check" title="Folders to copy unchanged. Subfolders with their own package.json / bower.json are skipped automatically.">Skip folders <input type="text" id="oExclude" placeholder="e.g. docs, legacy" style="width:170px" spellcheck="false"></label>
-        </div>
-        <div class="opts"><button class="btn primary" id="pGo">Convert site</button><span id="pStatus" class="muted"></span></div>
+        <details class="adv indent" id="pAdv">
+          <summary>Advanced options <span class="pill warn" id="advCount" hidden></span></summary>
+          <div class="advgrid">
+            <div class="opt">
+              <label class="check"><input type="checkbox" id="oBuild" checked> Build the CSS</label>
+              <p>Runs Tailwind to create <code>bs2tw/bs2tw.css</code>. Turn off only if you'll build it in your own Tailwind setup.</p>
+            </div>
+            <div class="opt">
+              <label class="check"><input type="checkbox" id="oReboot" checked> Keep Bootstrap's default element styles</label>
+              <p>Headings, paragraphs, links, lists and tables keep Bootstrap's spacing and look. Turn off for Tailwind's plain defaults.</p>
+            </div>
+            <div class="opt">
+              <label class="check"><input type="checkbox" id="oKeep"> Keep every Bootstrap class name</label>
+              <p>Leaves each Bootstrap class next to its Tailwind replacement. Rarely needed: names your own CSS or JavaScript uses are kept automatically.</p>
+            </div>
+            <div class="opt">
+              <label for="oAsset">Where bs2tw.css and bs2tw.js are served from</label>
+              <input type="text" id="oAsset" placeholder="Leave empty for relative links" spellcheck="false">
+              <p>Set a URL such as <code>/assets/bs2tw</code> when pages are served from different folders, e.g. PHP includes.</p>
+            </div>
+            <div class="opt">
+              <label for="oExclude">Folders to copy without converting</label>
+              <input type="text" id="oExclude" placeholder="e.g. docs, legacy" spellcheck="false">
+              <p>Separate with commas. Third-party packages (folders with their own package.json or bower.json) are skipped automatically.</p>
+            </div>
+          </div>
+        </details>
+        <div class="go indent"><button class="btn primary" id="pGo">Convert site</button><span id="pStatus" class="muted"></span></div>
+        <div class="progress indent" id="pProg" hidden><div class="bar"><i></i></div><span id="pProgText"></span></div>
+      </div>
+    </div>
+
+    <div class="intro" id="pIntro">
+      <div class="steps">
+        <div class="step"><b>1</b><h4>Pick your site's folder</h4><p>The folder with your Bootstrap HTML or PHP files. Use Browse… or paste its path.</p></div>
+        <div class="step"><b>2</b><h4>Convert</h4><p>bs2tw writes a converted copy next to it, named <code>…-tw</code>. Your original files are never changed.</p></div>
+        <div class="step"><b>3</b><h4>Check the result</h4><p>Read the report, compare pages side by side, and run a visual check that highlights every pixel that changed.</p></div>
+      </div>
+      <div class="card changes">
+        <h4>What changes, and what doesn't</h4>
+        <ul>
+          <li>Bootstrap classes inside <code>class="…"</code> become Tailwind classes. Nothing else in your markup is touched.</li>
+          <li>PHP, Blade, Twig and other template code is left exactly as it is.</li>
+          <li>A Tailwind stylesheet matching your theme's colours is generated, and a small script replaces Bootstrap's JavaScript.</li>
+          <li>If your own stylesheets contain a copy of Bootstrap, it's removed from the converted copy. Your own rules stay.</li>
+        </ul>
+        <div class="row" id="pDemoRow"><button class="btn" id="pDemo">Try it on the demo site</button><span class="muted">Converts a small sample site that comes with bs2tw.</span></div>
       </div>
     </div>
 
@@ -214,18 +297,26 @@
       </div>
       <div class="pane" id="pane-compare">
         <div class="card" style="margin-bottom:16px"><div class="form">
-          <div class="row"><span class="muted">Screenshots every page of both versions in Chrome and highlights the pixels that differ.</span></div>
-          <div class="row">
-            <label class="check">Widths <input type="text" id="cWidths" value="375,768,1280" style="width:140px"></label>
-            <label class="check" title="Wait before each screenshot, for pages with a preloader or intro animation">Wait <input type="text" id="cWait" value="0" style="width:70px"> ms</label>
-            <label class="check"><input type="checkbox" id="cUseUrls"> Compare URLs instead (for PHP sites running on a local server)</label>
-          </div>
-          <div class="row" id="cUrls" hidden>
-            <input type="text" id="cBefore" placeholder="Original, e.g. http://localhost:8000/" style="flex:1">
-            <input type="text" id="cAfter" placeholder="Converted, e.g. http://localhost:8001/" style="flex:1">
-            <input type="text" id="cPages" placeholder="Pages: index.php,about.php" style="flex:1">
-          </div>
-          <div class="row"><button class="btn primary" id="cGo">Run visual diff</button><span id="cStatus" class="muted"></span></div>
+          <div class="row"><span class="muted" id="cIntro">Takes screenshots of the main pages of both versions in Chrome and highlights every pixel that changed. Loading screens are waited for automatically.</span></div>
+          <div class="go"><button class="btn primary" id="cGo">Run visual check</button><span id="cStatus" class="muted"></span></div>
+          <div class="progress" id="cProg" hidden><div class="bar"><i></i></div><span id="cProgText"></span></div>
+          <details class="adv" id="cAdv">
+            <summary>Settings</summary>
+            <div class="advgrid">
+              <div class="opt"><label for="cWidths">Screen widths</label><input type="text" id="cWidths" value="375,768,1280"><p>In pixels, separated by commas: phone, tablet and desktop by default.</p></div>
+              <div class="opt"><label for="cPagesLocal">Pages</label><input type="text" id="cPagesLocal" placeholder="Leave empty to choose automatically"><p>Comma-separated, e.g. <code>index.html,about.html</code>. Automatic picks the home page and the pages it links to, up to 6.</p></div>
+              <div class="opt"><label for="cWait">Extra wait before each screenshot</label><input type="text" id="cWait" value="0"><p>In milliseconds. Only needed if a page animates in without a recognisable loading screen.</p></div>
+              <div class="opt">
+                <label class="check"><input type="checkbox" id="cUseUrls"> Compare running websites instead</label>
+                <p>For PHP and other server-side sites: run the original and the converted folder on local web servers and enter their addresses.</p>
+              </div>
+            </div>
+            <div class="row" id="cUrls" hidden style="padding:0 14px 14px">
+              <input type="text" id="cBefore" placeholder="Original, e.g. http://localhost:8000/" style="flex:1;min-width:200px">
+              <input type="text" id="cAfter" placeholder="Converted, e.g. http://localhost:8001/" style="flex:1;min-width:200px">
+              <input type="text" id="cPages" placeholder="Pages: index.php,about.php" style="flex:1;min-width:200px">
+            </div>
+          </details>
         </div></div>
         <div id="cResults"></div>
       </div>
@@ -266,11 +357,17 @@
   <div class="dlg-f"><span class="muted" id="dInfo"></span><span class="sp"></span><button class="btn" id="dCancel">Cancel</button><button class="btn primary" id="dPick">Use this folder</button></div>
 </dialog>
 
-<div class="toast" id="toast"></div>
+<dialog id="dlgConflict">
+  <div class="dlg-b"><h3 id="cfTitle"></h3><p id="cfText"></p></div>
+  <div class="dlg-f"><button class="btn" id="cfCancel">Cancel</button><span class="sp"></span><button class="btn" id="cfNew"></button><button class="btn danger" id="cfReplace">Replace it</button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const TOKEN = '__BS2TW_TOKEN__';
 const CWD = '__BS2TW_CWD__';
+const DEMO = '__BS2TW_DEMO__';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -483,10 +580,86 @@ runSnippet();
 
 // ============================ PROJECT ============================
 let project = null;
+
+/**
+ * POST with streamed progress (newline-delimited JSON). Errors carry the server's JSON body as
+ * `e.data`, e.g. the output-folder conflict.
+ */
+async function apiStream(path, body, onProgress) {
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: { 'X-BS2TW-Token': TOKEN, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...body, stream: true }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+    throw Object.assign(new Error(data.error || `HTTP ${res.status}`), { data });
+  }
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let nl;
+    while ((nl = buf.indexOf('\n')) > -1) {
+      const msg = JSON.parse(buf.slice(0, nl));
+      buf = buf.slice(nl + 1);
+      if (msg.type === 'progress') onProgress(msg);
+      else if (msg.type === 'error') throw new Error(msg.error);
+      else if (msg.type === 'done') return msg.result;
+    }
+  }
+  throw new Error('The connection to bs2tw closed unexpectedly. Is the UI still running?');
+}
+
+function setProgress(el, pct, text) {
+  el.hidden = pct === null;
+  if (pct !== null) { $('i', el).style.width = `${pct}%`; $('span', el).textContent = text; }
+}
+
+// ---- Options: plain-language advanced options, remembered between visits
+const OPT_DEFAULTS = { oBuild: true, oReboot: true, oKeep: false, oAsset: '', oExclude: '' };
+const optVal = (id) => ($(`#${id}`).type === 'checkbox' ? $(`#${id}`).checked : $(`#${id}`).value.trim());
+function loadOptions() {
+  const saved = JSON.parse(localStorage.getItem('bs2tw.opts') || '{}');
+  for (const [id, def] of Object.entries(OPT_DEFAULTS)) {
+    const v = saved[id] ?? def;
+    if (typeof def === 'boolean') $(`#${id}`).checked = v; else $(`#${id}`).value = v;
+  }
+  updateAdvCount();
+}
+function updateAdvCount() {
+  const changed = Object.entries(OPT_DEFAULTS).filter(([id, def]) => optVal(id) !== def).length;
+  $('#advCount').hidden = !changed;
+  $('#advCount').textContent = `${changed} changed`;
+  localStorage.setItem('bs2tw.opts', JSON.stringify(Object.fromEntries(Object.keys(OPT_DEFAULTS).map((id) => [id, optVal(id)]))));
+}
+Object.keys(OPT_DEFAULTS).forEach((id) => $(`#${id}`).addEventListener(OPT_DEFAULTS[id] === '' ? 'input' : 'change', updateAdvCount));
+loadOptions();
+
+// ---- Recent folders
+const recent = () => JSON.parse(localStorage.getItem('bs2tw.recent') || '[]');
+function remember(input, out) {
+  const list = [{ input, out }, ...recent().filter((r) => r.input !== input)].slice(0, 6);
+  localStorage.setItem('bs2tw.recent', JSON.stringify(list));
+  renderRecent();
+}
+function renderRecent() {
+  const list = recent();
+  const name = (p) => p.split(/[\\/]/).filter(Boolean).slice(-2).join('/');
+  $('#pRecent').hidden = !list.length;
+  $('#pRecent').innerHTML = '<span class="faint">Recent:</span>' + list.map((r, i) => `<button data-i="${i}" title="${esc(r.input)}">${esc(name(r.input))}</button>`).join('');
+  $$('#pRecent button').forEach((b) => b.addEventListener('click', () => { const r = list[+b.dataset.i]; $('#pIn').value = r.input; $('#pOut').value = r.out || ''; $('#pIn').focus(); }));
+  $('#recentList').innerHTML = list.map((r) => `<option value="${esc(r.input)}">`).join('');
+}
 $('#pIn').value = localStorage.getItem('bs2tw.input') || '';
 $('#pOut').value = localStorage.getItem('bs2tw.out') || '';
+$('#pIn').addEventListener('change', () => { const r = recent().find((x) => x.input === $('#pIn').value.trim()); if (r) $('#pOut').value = r.out || ''; });
+renderRecent();
 
-// Folder browser
+// ---- Folder browser
 let dlgPath = '';
 async function browse(p) {
   try {
@@ -504,29 +677,81 @@ $('#pBrowse').addEventListener('click', () => { $('#dlg').showModal(); browse($(
 $('#dGo').addEventListener('click', () => browse($('#dPath').value));
 $('#dPath').addEventListener('keydown', (e) => e.key === 'Enter' && browse($('#dPath').value));
 $('#dCancel').addEventListener('click', () => $('#dlg').close());
-$('#dPick').addEventListener('click', () => { $('#pIn').value = dlgPath; $('#dlg').close(); });
+$('#dPick').addEventListener('click', () => { $('#pIn').value = dlgPath; $('#dlg').close(); $('#pGo').focus(); });
 
-$('#pGo').addEventListener('click', async () => {
+// ---- Converting
+const STAGES = {
+  scan: [3, () => 'Reading your site…'],
+  strip: [8, () => 'Looking for copies of Bootstrap in your stylesheets…'],
+  convert: [null, (e) => `Converting ${e.file} (${e.done + 1} of ${e.total})`],
+  build: [86, () => 'Building the Tailwind CSS…'],
+  report: [96, () => 'Writing the report…'],
+};
+
+/** Ask what to do when the output folder already has files. Resolves to 'replace', a new folder path, or null. */
+function askOverwrite(conflict) {
+  return new Promise((resolve) => {
+    const d = $('#dlgConflict');
+    const when = conflict.conversion ? new Date(conflict.conversion.date).toLocaleString() : '';
+    const newName = conflict.suggestion.split(/[\\/]/).pop();
+    $('#cfTitle').textContent = conflict.conversion ? 'This folder already has a conversion' : 'This folder already has files';
+    $('#cfText').innerHTML = conflict.conversion
+      ? `<code>${esc(conflict.out)}</code> holds a conversion from ${esc(when)}. Replacing it deletes that folder, including any changes you made there, and converts again.`
+      : `<code>${esc(conflict.out)}</code> contains files bs2tw didn't create, so it won't write into it.`;
+    $('#cfReplace').hidden = !conflict.conversion;
+    $('#cfNew').textContent = `Use a new folder: ${newName}`;
+    const done = (v) => { d.close(); resolve(v); };
+    $('#cfReplace').onclick = () => done('replace');
+    $('#cfNew').onclick = () => done(conflict.suggestion);
+    $('#cfCancel').onclick = () => done(null);
+    d.onclose = () => resolve(null); // Escape
+    d.showModal();
+    $('#cfNew').focus(); // the choice that can't lose anything
+  });
+}
+
+async function convertSite({ overwrite } = {}) {
   const input = $('#pIn').value.trim();
-  if (!input) return toast('Choose your site folder first', true);
+  if (!input) { $('#pIn').focus(); return toast('Choose your site folder first', true); }
   localStorage.setItem('bs2tw.input', input);
   localStorage.setItem('bs2tw.out', $('#pOut').value.trim());
   $('#pGo').disabled = true;
-  $('#pStatus').innerHTML = '<span class="spinner"></span> Converting…';
+  $('#pStatus').textContent = '';
+  setProgress($('#pProg'), 1, 'Starting…');
   try {
-    project = normalizeProject(await api('/api/convert', {
-      input, out: $('#pOut').value.trim(), build: $('#oBuild').checked, keepClasses: $('#oKeep').checked,
-      reboot: $('#oReboot').checked, assetUrl: $('#oAsset').value.trim(), exclude: $('#oExclude').value.trim(),
-    }));
-    $('#pStatus').textContent = '';
+    const result = await apiStream('/api/convert', {
+      input, out: $('#pOut').value.trim(), overwrite,
+      build: optVal('oBuild'), keepClasses: optVal('oKeep'), reboot: optVal('oReboot'), assetUrl: optVal('oAsset'), exclude: optVal('oExclude'),
+    }, (e) => {
+      const [pct, text] = STAGES[e.stage] ?? [null, () => ''];
+      setProgress($('#pProg'), pct ?? 10 + Math.round((74 * e.done) / Math.max(e.total, 1)), text(e));
+    });
+    project = normalizeProject(result);
+    remember(input, $('#pOut').value.trim());
     renderProject();
+    $('#pResults').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) {
-    $('#pStatus').textContent = '';
+    if (e.data?.conflict) {
+      setProgress($('#pProg'), null);
+      $('#pGo').disabled = false;
+      const choice = await askOverwrite(e.data.conflict);
+      if (choice === 'replace') return await convertSite({ overwrite: 'replace' });
+      if (choice) { $('#pOut').value = choice; return await convertSite(); }
+      return;
+    }
     toast(e.message, true);
   } finally {
+    setProgress($('#pProg'), null);
     $('#pGo').disabled = false;
   }
-});
+}
+$('#pGo').addEventListener('click', () => convertSite());
+// Enter in any text field of the form starts the conversion.
+['#pIn', '#pOut', '#oAsset', '#oExclude'].forEach((s) => $(s).addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); convertSite(); }
+}));
+if (DEMO) $('#pDemo').addEventListener('click', () => { $('#pIn').value = DEMO; $('#pOut').value = ''; convertSite({ overwrite: 'replace' }); });
+else $('#pDemoRow').hidden = true;
 
 /** Fill in anything the server didn't send, so rendering never trips over a missing field. */
 function normalizeProject(p) {
@@ -536,34 +761,68 @@ function normalizeProject(p) {
   return p;
 }
 
+const staticPages = () => project.files.map((f) => f.file).filter((f) => /\.html?$/i.test(f));
+
+function showPane(name) {
+  $$('.subtabs [data-pane]').find((b) => b.dataset.pane === name).click();
+}
+
 function renderProject() {
   const p = project, s = p.summary;
   $('#pResults').hidden = false;
-  const stat = (k, v, cls = '') => `<div class="stat ${cls}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  $('#pIntro').hidden = true;
+  const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+  // Each card says what its number means; cards pointing at something to act on jump to it.
+  const stat = (k, v, { cls = '', hint = '', target = '' } = {}) =>
+    `<${target ? `button type="button" data-target="${target}"` : 'div'} class="stat ${cls}"><div class="k">${k}</div><div class="v">${v}</div><div class="h">${hint}</div></${target ? 'button' : 'div'}>`;
   $('#pStats').innerHTML = [
-    stat('Files converted', s.files),
-    stat('Bootstrap classes converted', `${s.convertedPct}% <small>${s.converted} of ${s.converted + s.unmapped}</small>`, s.convertedPct >= 99 ? 'good' : s.convertedPct < 90 ? 'warn' : ''),
-    stat('Not converted', s.unmapped, s.unmapped ? 'warn' : 'good'),
-    stat('Template code in classes', s.dynamic, s.dynamic ? 'warn' : ''),
-    stat('Kept for your CSS', s.keptForSite, ''),
-    ...(s.strippedRules ? [stat('Embedded Bootstrap rules removed', s.strippedRules.toLocaleString())] : []),
-    p.build ? stat('CSS build', p.build.ok ? `${(p.build.size / 1024).toFixed(0)} <small>KB</small>` : 'Failed', p.build.ok ? 'good' : 'warn') : stat('CSS build', 'Skipped'),
+    stat('Files converted', s.files, { hint: 'HTML and template files rewritten' }),
+    stat('Bootstrap classes converted', `${s.convertedPct}% <small>${s.converted} of ${s.converted + s.unmapped}</small>`,
+      { cls: s.convertedPct >= 99 ? 'good' : s.convertedPct < 90 ? 'warn' : '', hint: 'of the Bootstrap classes found' }),
+    stat('Not converted', s.unmapped, s.unmapped ? { cls: 'warn', hint: 'restyle these by hand →', target: 'sec-unmapped' } : { cls: 'good', hint: 'nothing left over' }),
+    stat('Template code in classes', s.dynamic, s.dynamic ? { cls: 'warn', hint: 'check what these print →', target: 'sec-dynamic' } : { hint: 'none found' }),
+    stat('Kept for your CSS', s.keptForSite, s.keptForSite ? { hint: 'class names your code uses →', target: 'sec-kept' } : { hint: 'none needed' }),
+    ...(s.strippedRules ? [stat('Bootstrap copies removed', s.strippedRules.toLocaleString(), { hint: 'rules from your stylesheets →', target: 'sec-stripped' })] : []),
+    p.build
+      ? stat('CSS build', p.build.ok ? `${(p.build.size / 1024).toFixed(0)} <small>KB</small>` : 'Failed', p.build.ok ? { cls: 'good', hint: 'bs2tw/bs2tw.css' } : { cls: 'warn', hint: 'see the error →', target: 'sec-build' })
+      : stat('CSS build', 'Skipped', { hint: 'turned off in Advanced options' }),
   ].join('');
-  $('#pOutPath').innerHTML = `<span class="muted">Saved to</span> <code>${esc(p.outRoot)}</code> <button class="btn sm" id="copyOut">Copy path</button>${p.build && !p.build.ok ? ' <button class="btn sm" id="rebuild">Retry CSS build</button>' : ''}`;
+  $$('#pStats [data-target]').forEach((b) => b.addEventListener('click', () => { showPane('report'); $(`#${b.dataset.target}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+
+  const pages = staticPages();
+  const home = pages.find((f) => /^index\.html?$/i.test(f)) ?? pages[0];
+  $('#pOutPath').innerHTML = `<span class="muted">Saved to</span> <code>${esc(p.outRoot)}</code>
+    <button class="btn sm" id="openOut">Open folder</button>
+    <button class="btn sm" id="openSite" ${home ? '' : 'disabled title="Server-side pages (PHP, …) need a web server. Run the converted folder on one and open it there."'}>Open in browser ↗</button>
+    <button class="btn sm" id="copyOut">Copy path</button>
+    <button class="btn sm primary" id="runCheck">Run visual check →</button>
+    ${p.build && !p.build.ok ? '<button class="btn sm" id="rebuild">Retry CSS build</button>' : ''}`;
+  $('#openOut').onclick = async () => { try { await api('/api/open', { what: 'output' }); } catch (e) { toast(e.message, true); } };
+  $('#openSite').onclick = () => home && window.open(`/preview/out/${home.split('/').map(encodeURIComponent).join('/')}`, '_blank', 'noopener');
   $('#copyOut').onclick = async () => { await navigator.clipboard.writeText(p.outRoot); toast('Path copied'); };
+  $('#runCheck').onclick = () => { showPane('compare'); runCompare(); };
   if ($('#rebuild')) $('#rebuild').onclick = async () => { const b = await api('/api/build', {}); p.build = b; renderProject(); toast(b.ok ? 'CSS built' : 'Build failed', !b.ok); };
+
   renderReport();
   renderFileList();
-  const pages = p.files.map((f) => f.file).filter((f) => /\.html?$/i.test(f));
   $('#pvPage').innerHTML = (pages.length ? pages : ['(no static .html pages)']).map((f) => `<option>${esc(f)}</option>`).join('');
   $('#pvPage').disabled = !pages.length;
   previewLoaded = false;
   if ($('#pane-preview').classList.contains('active')) loadPreview();
+  // Server-side sites can only be compared as running websites: show those fields straight away.
+  $('#cUseUrls').checked = !pages.length;
+  $('#cUrls').hidden = !!pages.length;
+  $('#cAdv').open = !pages.length;
+  $('#cIntro').textContent = pages.length
+    ? 'Takes screenshots of the main pages of both versions in Chrome and highlights every pixel that changed. Loading screens are waited for automatically.'
+    : 'This site has no static .html pages, so run the original and converted folders on local web servers and enter their addresses below.';
   $('#cResults').innerHTML = '';
+  $('#cStatus').textContent = '';
+  showPane('report');
 }
 
 function locLink(file, line) {
-  return `<a data-file="${esc(file)}" data-line="${line}">${esc(file)}:${line}</a>`;
+  return `<a data-file="${esc(file)}" data-line="${line}" title="Show in the file">${esc(file)}:${line}</a>`;
 }
 
 function renderReport() {
@@ -579,31 +838,34 @@ function renderReport() {
   $('#cReport').textContent = todo || '✓';
   $('#cFiles').textContent = p.files.length;
   const H = [];
-  if (p.build && !p.build.ok) H.push(`<div class="section"><h4>CSS build failed</h4><pre class="card" style="padding:12px;white-space:pre-wrap;margin:0">${esc(p.build.stderr)}</pre></div>`);
+  if (p.build && !p.build.ok) H.push(`<div class="section" id="sec-build"><h4>CSS build failed</h4><pre class="card" style="padding:12px;white-space:pre-wrap;margin:0">${esc(p.build.stderr)}</pre></div>`);
   if (!todo) H.push('<div class="alldone">✓ Nothing needs manual attention.</div>');
   if (unmapped.size) {
-    H.push(`<div class="section"><h4>Bootstrap classes that weren't converted</h4><p class="hint">Left in the markup unchanged. Restyle these with Tailwind utilities.</p>
+    H.push(`<div class="section" id="sec-unmapped"><h4>Bootstrap classes that weren't converted</h4><p class="hint">Left in the markup unchanged. Restyle these with Tailwind utilities. Click a location to see it in the file.</p>
       <table class="t"><tr><th style="width:30%">Class</th><th>Where</th></tr>${[...unmapped].sort((a, b) => b[1].length - a[1].length).map(([k, w]) =>
       `<tr><td><code>${esc(k)}</code></td><td class="loc">${w.slice(0, 8).map(([f, l]) => locLink(f, l)).join(', ')}${w.length > 8 ? ` +${w.length - 8} more` : ''}</td></tr>`).join('')}</table></div>`);
   }
-  if (comps.length) H.push(`<div class="section"><h4>JavaScript components</h4><table class="t">${comps.map(([f, i]) => `<tr><td class="loc" style="width:30%">${locLink(f, i.line)}</td><td>${esc(i.detail)}</td></tr>`).join('')}</table></div>`);
-  if (dyn.length) H.push(`<div class="section"><h4>Template code inside class attributes</h4><p class="hint">The converter can't know what these print at runtime. If they output Bootstrap classes, change them to Tailwind.</p>
+  if (comps.length) H.push(`<div class="section"><h4>JavaScript components</h4><p class="hint">These need a JavaScript library of your choice; bs2tw's small script doesn't cover them.</p><table class="t">${comps.map(([f, i]) => `<tr><td class="loc" style="width:30%">${locLink(f, i.line)}</td><td>${esc(i.detail)}</td></tr>`).join('')}</table></div>`);
+  if (dyn.length) H.push(`<div class="section" id="sec-dynamic"><h4>Template code inside class attributes</h4><p class="hint">bs2tw can't know what these print when the page runs. If they print Bootstrap classes, change them to Tailwind. Click a location to see it in the file.</p>
       <table class="t">${dyn.map(([f, i]) => `<tr><td class="loc" style="width:30%">${locLink(f, i.line)}</td><td><code>${esc(i.detail)}</code></td></tr>`).join('')}</table></div>`);
   if (p.references.length) {
     const by = new Map();
     for (const r of p.references) { if (!by.has(r.cls)) by.set(r.cls, []); by.get(r.cls).push(r); }
-    H.push(`<div class="section"><h4>Bootstrap class names kept because your CSS/JS uses them</h4><p class="hint">They stay in the markup next to the Tailwind classes, so your own rules for them still apply. Rename them to your own classes when convenient.${p.collisions.length ? ` Tailwind won't generate its own ${p.collisions.map((c) => `<code>${esc(c)}</code>`).join(', ')} utilities, since those names now mean your class.` : ''}</p>
-      <table class="t"><tr><th style="width:30%">Class</th><th>Used in</th></tr>${[...by].map(([c, rs]) => `<tr><td><code>.${esc(c)}</code></td><td class="loc">${rs.slice(0, 6).map((r) => `${esc(r.file)}:${r.line}`).join(', ')}${rs.length > 6 ? ` +${rs.length - 6} more` : ''}</td></tr>`).join('')}</table></div>`);
+    H.push(`<div class="section" id="sec-kept"><h4>Bootstrap class names kept because your CSS/JS uses them</h4><p class="hint">They stay in the markup next to the Tailwind classes, so your own rules for them still apply. To finish the move, rename them to your own class names in both your markup and the lines below.${p.collisions.length ? ` Tailwind won't generate its own ${p.collisions.map((c) => `<code>${esc(c)}</code>`).join(', ')} utilities, since those names now mean your class.` : ''}</p>
+      <table class="t"><tr><th style="width:30%">Class</th><th>Used in</th></tr>${[...by].map(([c, rs]) => `<tr><td><code>.${esc(c)}</code></td><td class="loc">${rs.slice(0, 6).map((r) => `<span title="${esc(r.text)}">${esc(r.file)}:${r.line}</span>`).join(', ')}${rs.length > 6 ? ` +${rs.length - 6} more` : ''}
+        <details class="kept-lines"><summary>Show the lines</summary>${rs.map((r) => `<div>${esc(r.file)}:${r.line}  <code>${esc(r.text)}</code></div>`).join('')}</details></td></tr>`).join('')}</table></div>`);
   }
-  if (p.stripped.length) H.push(`<div class="section"><h4>Bootstrap CSS removed from your stylesheets</h4><p class="hint">These files contained a copy of Bootstrap's CSS, which would override the Tailwind classes. Its rules were removed from the converted copies; your own rules were kept.</p>
+  if (p.stripped.length) H.push(`<div class="section" id="sec-stripped"><h4>Bootstrap CSS removed from your stylesheets</h4><p class="hint">These files contained a copy of Bootstrap's CSS, which would override the Tailwind classes. Its rules were removed from the converted copies; your own rules were kept.</p>
       <table class="t">${p.stripped.map((x) => `<tr><td class="loc" style="width:30%">${esc(x.file)}</td><td>${x.rules.toLocaleString()} Bootstrap rules removed</td></tr>`).join('')}</table></div>`);
   if (p.vendors.length) H.push(`<div class="section"><h4>Third-party folders (copied unchanged)</h4><p class="hint">Folders with their own package.json or bower.json, plus any you chose to skip.</p>
       <table class="t">${p.vendors.map((v) => `<tr><td class="loc">${esc(v)}</td></tr>`).join('')}</table></div>`);
   if (p.overrides.length) H.push(`<div class="section"><h4>Theme values picked up from your CSS</h4><table class="t">${p.overrides.map((o) => `<tr><td style="width:30%"><code>--bs-${esc(o.name)}</code></td><td><code>${esc(o.value)}</code>${/^#/.test(o.value) ? ` <span style="display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;background:${esc(o.value)};border:1px solid #0002"></span>` : ''}</td><td class="loc">${esc(o.file)}</td></tr>`).join('')}</table></div>`);
-  if (assets.length) H.push(`<div class="section"><h4>Asset changes</h4><table class="t">${assets.map(([f, i]) => `<tr><td class="loc" style="width:30%">${esc(f)}:${i.line}</td><td>${esc(i.detail)}</td></tr>`).join('')}</table></div>`);
-  H.push(`<div class="section"><h4>Next steps</h4><p class="hint" style="margin:0">Rebuild the CSS after editing templates with <code>bs2tw build "${esc(p.outRoot)}"</code>. The theme and reboot layer live in <code>bs2tw/tailwind.css</code>.</p></div>`);
+  if (assets.length) H.push(`<div class="section"><h4>Asset changes</h4><table class="t">${assets.map(([f, i]) => `<tr><td class="loc" style="width:30%">${locLink(f, i.line)}</td><td>${esc(i.detail)}</td></tr>`).join('')}</table></div>`);
+  H.push(`<div class="section"><h4>Next steps</h4><p class="hint" style="margin:0 0 10px">Check the result with a visual check, then try the converted site in your browser. After editing the converted templates, rebuild the CSS with <code>bs2tw build "${esc(p.outRoot)}"</code>. The theme lives in <code>bs2tw/tailwind.css</code>.</p>
+    <button class="btn sm primary" id="nextCheck">Run visual check →</button></div>`);
   $('#pane-report').innerHTML = H.join('');
   $$('#pane-report [data-file]').forEach((a) => a.addEventListener('click', () => openFile(a.dataset.file, +a.dataset.line)));
+  $('#nextCheck').onclick = () => { showPane('compare'); runCompare(); };
 }
 
 function renderFileList() {
@@ -670,28 +932,40 @@ function loadPreview() {
 $('#pvPage').addEventListener('change', loadPreview);
 segmented($('#pvWidth'), (w) => $$('#pvSrc, #pvOut').forEach((f) => (f.style.width = w ? `${w}px` : '100%')));
 
-// Visual diff
+// Visual check
 $('#cUseUrls').addEventListener('change', (e) => ($('#cUrls').hidden = !e.target.checked));
-$('#cGo').addEventListener('click', async () => {
+async function runCompare() {
+  if (!project || $('#cGo').disabled) return;
   const useUrls = $('#cUseUrls').checked;
-  const body = { widths: $('#cWidths').value.replace(/\s/g, ''), wait: +$('#cWait').value || 0 };
-  if (useUrls) Object.assign(body, { beforeUrl: $('#cBefore').value.trim(), afterUrl: $('#cAfter').value.trim(), pages: $('#cPages').value.replace(/\s/g, '') });
-  else if (!project.files.some((f) => /\.html?$/i.test(f.file))) return toast('No static .html pages. Use “Compare URLs instead”.', true);
+  const body = { widths: $('#cWidths').value.replace(/\s/g, ''), wait: +$('#cWait').value || 0, maxPages: 6, pages: $('#cPagesLocal').value.replace(/\s/g, '') || undefined };
+  if (useUrls) {
+    Object.assign(body, { beforeUrl: $('#cBefore').value.trim(), afterUrl: $('#cAfter').value.trim(), pages: $('#cPages').value.replace(/\s/g, '') || undefined });
+    if (!body.beforeUrl || !body.afterUrl) { $('#cAdv').open = true; $('#cBefore').focus(); return toast('Enter the addresses of both running sites', true); }
+  } else if (!staticPages().length) { $('#cAdv').open = true; return toast('No static .html pages. Compare running websites instead.', true); }
   $('#cGo').disabled = true;
-  $('#cStatus').innerHTML = '<span class="spinner"></span> Taking screenshots in Chrome…';
+  $('#cStatus').textContent = '';
+  $('#cResults').innerHTML = '';
+  setProgress($('#cProg'), 1, 'Starting Chrome…');
   try {
-    const r = await api('/api/compare', body);
+    const r = await apiStream('/api/compare', body, (e) =>
+      setProgress($('#cProg'), Math.max(2, Math.round((100 * e.done) / e.total)), `Screenshot ${e.done + 1} of ${e.total}: ${e.page} at ${e.width}px`));
     const t = Date.now();
     const cls = (pct) => (pct < 1 ? 'ok' : pct < 5 ? 'warn' : 'bad');
     $('#cResults').innerHTML = r.rows.map((x) => `<div class="cmp-row"><h5>${esc(x.page)} <span class="pill">${x.width}px</span><span class="pill ${cls(x.pct)}">${x.pct.toFixed(2)}% different</span>${x.heightBefore !== x.heightAfter ? `<span class="muted" style="font-weight:400">height ${x.heightBefore} → ${x.heightAfter}px</span>` : ''}</h5>
-      <div class="cmp-imgs">${['before', 'after', 'diff'].map((k) => `<figure><figcaption>${k === 'before' ? 'Bootstrap' : k === 'after' ? 'Tailwind' : 'Differences (red)'}</figcaption><a href="/compare/${x.slug}-${k}.png?t=${t}" target="_blank"><img src="/compare/${x.slug}-${k}.png?t=${t}" loading="lazy"></a></figure>`).join('')}</div></div>`).join('');
+      <div class="cmp-imgs">${['before', 'after', 'diff'].map((k) => `<figure><figcaption>${k === 'before' ? 'Bootstrap' : k === 'after' ? 'Tailwind' : 'Differences (red)'}</figcaption><a href="/compare/${x.slug}-${k}.png?t=${t}" target="_blank"><img src="/compare/${x.slug}-${k}.png?t=${t}" loading="lazy" alt="${k} screenshot of ${esc(x.page)} at ${x.width}px"></a></figure>`).join('')}</div></div>`).join('');
     const worst = Math.max(...r.rows.map((x) => x.pct));
-    $('#cStatus').textContent = `${r.rows.length} screenshots compared. Largest difference ${worst.toFixed(2)}%.`;
+    const parts = [`${r.rows.length} screenshots compared. Largest difference ${worst.toFixed(2)}%.`];
+    if (r.totalPages && r.pages.length < r.totalPages) parts.push(`Checked ${r.pages.length} of ${r.totalPages} pages (the home page and pages it links to); choose others under Settings.`);
+    if (r.waitedFor?.length) parts.push(`Waited for a loading screen on ${r.waitedFor.length === 1 ? '1 page' : `${r.waitedFor.length} pages`}.`);
+    $('#cStatus').textContent = parts.join(' ');
   } catch (e) {
-    $('#cStatus').textContent = '';
     toast(e.message, true);
-  } finally { $('#cGo').disabled = false; }
-});
+  } finally {
+    setProgress($('#cProg'), null);
+    $('#cGo').disabled = false;
+  }
+}
+$('#cGo').addEventListener('click', runCompare);
 </script>
 </body>
 </html>
