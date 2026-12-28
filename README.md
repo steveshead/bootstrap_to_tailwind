@@ -1,5 +1,7 @@
 # bs2tw — Bootstrap 5 → Tailwind CSS v4
 
+[![Tests](https://github.com/steveshead/bootstrap_to_tailwind/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/steveshead/bootstrap_to_tailwind/actions/workflows/test.yml)
+
 Converts a Bootstrap 5 website (HTML, PHP, Blade, Twig, …) to Tailwind CSS v4: class attributes
 are rewritten to Tailwind utilities, a matching Tailwind theme is generated, and Bootstrap's
 JavaScript is replaced by a small runtime.
