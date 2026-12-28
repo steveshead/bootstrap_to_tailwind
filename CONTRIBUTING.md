@@ -71,6 +71,7 @@ Useful scripts:
 
 - Keep each pull request to one fix or feature, with its tests.
 - `npm test` must pass; CI runs it on Node 22 and 24.
+- Add a line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md) for anything users will notice.
 - Describe the before and after, ideally with the Bootstrap snippet you tested.
 
 By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).

@@ -31,3 +31,4 @@
 - [ ] `npm test` passes
 - [ ] Template code (PHP, Blade, Twig, …) is still left byte for byte unchanged
 - [ ] Updated the README if behaviour or options changed
+- [ ] Added a line under **Unreleased** in `CHANGELOG.md` for user-visible changes
