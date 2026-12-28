@@ -2,6 +2,8 @@
 
 Thanks for helping. Bug reports with a small HTML sample are the most useful contribution of all.
 
+Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Reporting a conversion problem
 
 Open an issue with:
