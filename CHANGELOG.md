@@ -6,7 +6,9 @@ All notable changes to bs2tw are recorded here. The format follows
 
 ## [Unreleased]
 
-First version, not yet released (`package.json` says 0.1.0).
+## [0.1.0] - 2026-12-27
+
+First release.
 
 ### Added
 
@@ -36,4 +38,5 @@ First version, not yet released (`package.json` says 0.1.0).
   snippet playground. It only accepts connections from this machine and needs a per-session
   token.
 
-[Unreleased]: https://github.com/steveshead/bootstrap_to_tailwind/commits/main
+[Unreleased]: https://github.com/steveshead/bootstrap_to_tailwind/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/steveshead/bootstrap_to_tailwind/releases/tag/v0.1.0
