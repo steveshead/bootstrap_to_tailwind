@@ -12,7 +12,7 @@
     "ui": "node bin/bs2tw.js ui"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "license": "MIT",
   "dependencies": {
