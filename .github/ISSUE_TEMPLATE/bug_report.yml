@@ -1,0 +1,88 @@
+name: Bug report
+description: Something converted wrongly, looks different, or bs2tw failed
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! The smallest Bootstrap snippet that shows the problem helps most.
+        The UI's **Try a snippet** tab is a quick way to find it. Please don't attach a commercial theme's files.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem?
+      options:
+        - Wrong or missing Tailwind classes
+        - Looks different after conversion
+        - Interactive component broken (dropdown, modal, tabs, …)
+        - Template code (PHP, Blade, Twig, …) changed or broken
+        - CSS build failed
+        - UI problem
+        - Crash or error message
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: input
+    attributes:
+      label: Bootstrap markup
+      description: The smallest snippet that reproduces the problem.
+      render: html
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: What bs2tw produced
+      description: The converted markup, or the error message and any stack trace.
+      render: html
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: For visual differences, a screenshot from the UI's Visual diff tab or from `bs2tw compare`.
+
+  - type: dropdown
+    id: interface
+    attributes:
+      label: How did you run it?
+      options:
+        - UI (bs2tw ui)
+        - CLI (bs2tw convert)
+        - CLI (bs2tw compare)
+        - CLI (bs2tw build)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: bs2tw version
+      description: The commit you're on (`git rev-parse --short HEAD`), or the version in package.json.
+    validations:
+      required: true
+
+  - type: input
+    id: bootstrap
+    attributes:
+      label: Bootstrap version of the site
+      placeholder: e.g. 5.3.3
+
+  - type: input
+    id: environment
+    attributes:
+      label: Node version and operating system
+      placeholder: e.g. Node 24.1, macOS 27
