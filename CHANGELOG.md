@@ -6,6 +6,8 @@ All notable changes to bs2tw are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
 ### Added
 
 - **UI: first-run guide.** The start screen explains the three steps and what does and doesn't
@@ -65,5 +67,6 @@ First release.
   snippet playground. It only accepts connections from this machine and needs a per-session
   token.
 
-[Unreleased]: https://github.com/steveshead/bootstrap_to_tailwind/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/steveshead/bootstrap_to_tailwind/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/steveshead/bootstrap_to_tailwind/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/steveshead/bootstrap_to_tailwind/releases/tag/v0.1.0
