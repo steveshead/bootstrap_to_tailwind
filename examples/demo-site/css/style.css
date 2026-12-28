@@ -1,0 +1,8 @@
+/* Site's own styles — one rule targets a Bootstrap class the converter removes. */
+.card .card-title {
+  letter-spacing: -0.01em;
+}
+
+.brand-mark {
+  font-weight: 700;
+}

@@ -1,0 +1,85 @@
+# bs2tw — Bootstrap 5 → Tailwind CSS v4
+
+Converts a Bootstrap 5 website (HTML, PHP, Blade, Twig, …) to Tailwind CSS v4: class attributes
+are rewritten to Tailwind utilities, a matching Tailwind theme is generated, and Bootstrap's
+JavaScript is replaced by a small runtime.
+
+```sh
+npm install
+npm run ui                                         # opens the converter in your browser
+node bin/bs2tw.js convert path/to/site --build      # or from the command line: writes path/to/site-tw
+node bin/bs2tw.js compare path/to/site path/to/site-tw   # visual before/after diff
+```
+
+## The UI
+
+`npm run ui` (or `bs2tw ui --port 4321`) starts a local server on 127.0.0.1 and opens your browser.
+Nothing is uploaded anywhere.
+
+- **Convert a site:** choose a folder (type a path or use Browse…), choose options, and convert.
+  Then you can:
+  - **Report:** see what needs manual work. Locations link to the file diff.
+  - **Files:** read a line-by-line diff of each file, with changed classes highlighted.
+  - **Side-by-side preview:** use the original and converted pages live, at phone, tablet or
+    full width.
+  - **Visual diff:** compare pixel screenshots taken in Chrome. For PHP sites, run both
+    versions on local servers and compare their URLs.
+- **Try a snippet:** paste Bootstrap markup and get the Tailwind version as you type, with
+  interactive previews of both.
+
+The server only accepts requests addressed to localhost, and every API call needs a token
+generated for that session. Previews run in sandboxed iframes, so a previewed page's scripts
+can't reach the API.
+
+The demo (`npm run demo`) converts `examples/demo-site`. Its pages match the Bootstrap
+original to within ~0.25% of pixels at 375 / 768 / 1280px.
+
+## What it does
+
+- **Rewrites only class attributes.** Formatting, comments and template code are kept as they
+  were. PHP/Blade/Twig/ERB code is masked before parsing, so `<?= $x ?>` inside a class is left
+  untouched and listed in the report.
+- **Converts utilities and components.** Spacing (Bootstrap `3` = 1rem → Tailwind `4`), display,
+  flex, colors, borders, the grid (gutters, `row-cols`, offsets), buttons, forms (floating labels,
+  input groups, validation), cards, tables, alerts, badges, list groups, nav/tabs/pills, the
+  navbar (it follows the `navbar-expand-*` breakpoint), dropdowns, modals, offcanvas, accordion,
+  breadcrumb, pagination, progress, spinners and toasts.
+- **Takes context into account:** button size inside `btn-group-sm`, children of a `.row`,
+  dark navbars, `form-floating` labels, and so on.
+- **Follows Bootstrap's precedence.** Bootstrap utilities are `!important`, so
+  `card-body p-0` gives `p-0`: the overridden class is dropped instead of relying on CSS order.
+- **Generates a Tailwind theme from Bootstrap:** its breakpoints (576/768/992/1200/1400),
+  theme colors with their derived hover/active/subtle shades, and the type scale. It picks up
+  `--bs-*` overrides from your site's CSS.
+- **Adds a reboot compatibility layer**, so unclassed `h1`, `p`, `ul`, `a`, `table` and form
+  elements look as they did under Bootstrap.
+- **Keeps JavaScript working.** State classes (`active`, `show`, `collapsed`) stay in the markup
+  and are styled with variants like `[&.active]:bg-primary`. `bs2tw.js` handles the
+  `data-bs-*` attributes (collapse, dropdown, modal, tabs, offcanvas, alerts, toasts), fires
+  Bootstrap's events (`shown.bs.modal`, …) and provides `window.bootstrap`.
+- **Writes a report** (`bs2tw-report.md`) of what still needs manual work: unmapped classes,
+  template expressions, carousels/tooltips/popovers, and selectors in your own CSS/JS that use
+  classes which were removed.
+
+## Options
+
+| Flag | |
+|---|---|
+| `--out <dir>` | Output folder (default `<site>-tw`). The source is never modified. |
+| `--build` | Compile `bs2tw/bs2tw.css` with Tailwind. Later: `bs2tw build <dir>`. |
+| `--keep-classes` | Keep Bootstrap component class names next to the Tailwind ones, for your own CSS/JS that targets `.card`, `.btn`, … |
+| `--asset-url /assets/bs2tw` | Link the CSS/JS by absolute URL instead of relative paths. Useful when PHP partials are included from different folders. |
+| `--no-reboot` | Leave out the reboot compatibility layer. |
+
+`compare` takes two folders of `.html` files or two URLs (for PHP, run both versions on local
+servers and use `--pages index.php,about.php`). It uses your installed Chrome.
+
+## Not converted (flagged in the report)
+
+Carousel, tooltips/popovers (they need a positioning library), scrollspy, site-wide
+`data-bs-theme="dark"`, and class names built at runtime by template code or JavaScript.
+
+## Tests
+
+`npm test` runs the converter unit tests, plus browser tests that convert the demo site and
+click through its tabs, dropdown, modal, accordion, mobile navbar and alerts.

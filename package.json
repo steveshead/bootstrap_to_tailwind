@@ -1,0 +1,27 @@
+{
+  "name": "bs2tw",
+  "version": "0.1.0",
+  "description": "Convert Bootstrap 5 HTML/PHP sites to Tailwind CSS v4",
+  "type": "module",
+  "bin": {
+    "bs2tw": "./bin/bs2tw.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node bin/bs2tw.js convert examples/demo-site --out examples/demo-site-tw --build",
+    "ui": "node bin/bs2tw.js ui"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "bootstrap": "5.3",
+    "htmlparser2": "^12.0.0",
+    "pixelmatch": "^8.0.0",
+    "playwright-core": "^1.66.1",
+    "pngjs": "^7.0.0",
+    "tailwindcss": "^4.3.5"
+  }
+}
