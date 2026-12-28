@@ -86,6 +86,10 @@ Carousel, tooltips/popovers (they need a positioning library), scrollspy, site-w
 `npm test` runs the converter unit tests, plus browser tests that convert the demo site and
 click through its tabs, dropdown, modal, accordion, mobile navbar and alerts.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
