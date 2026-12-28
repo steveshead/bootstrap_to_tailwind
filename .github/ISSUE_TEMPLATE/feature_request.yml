@@ -1,0 +1,58 @@
+name: Feature request
+description: Suggest something bs2tw should convert, handle or do
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! For something that converts *wrongly* today, please use the Bug report form instead.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Bootstrap classes or components not converted yet
+        - Template language support (PHP, Blade, Twig, ERB, …)
+        - JavaScript components (carousel, tooltip, scrollspy, …)
+        - Theme / CSS output
+        - CLI
+        - UI
+        - Report
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The problem or situation behind the request, not just the solution.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like bs2tw to do?
+    validations:
+      required: true
+
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: If it's about conversion, a Bootstrap snippet and the Tailwind output you'd expect.
+      render: html
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Workarounds or alternatives you've tried
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd be willing to send a pull request for this (see CONTRIBUTING.md)
