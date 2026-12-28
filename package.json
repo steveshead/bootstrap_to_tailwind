@@ -5,7 +5,7 @@
   "description": "Convert Bootstrap 5 HTML/PHP sites to Tailwind CSS v4",
   "type": "module",
   "bin": {
-    "bs2tw": "./bin/bs2tw.js"
+    "bs2tw": "bin/bs2tw.js"
   },
   "scripts": {
     "test": "node --test test/*.test.js",
